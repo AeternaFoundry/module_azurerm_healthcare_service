@@ -76,6 +76,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.healthcare_services : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthcare_services : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -111,7 +119,7 @@ EOT
         v.kind == null || (contains(["fhir", "fhir-R4", "fhir-Stu3"], v.kind))
       )
     ])
-    error_message = "must be one of: fhir, fhir-R4, fhir-Stu3"
+    error_message = "must be one of: \"fhir\", \"fhir-R4\", \"fhir-Stu3\""
   }
   validation {
     condition = alltrue([
@@ -119,7 +127,7 @@ EOT
         v.identity == null || (contains(["SystemAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: SystemAssigned"
+    error_message = "must be one of: \"SystemAssigned\""
   }
   validation {
     condition = alltrue([
@@ -159,7 +167,7 @@ EOT
         v.cors_configuration == null || (v.cors_configuration.allowed_methods == null || (alltrue([for x in v.cors_configuration.allowed_methods : contains(["DELETE", "GET", "HEAD", "MERGE", "POST", "OPTIONS", "PUT", "PATCH"], x)])))
       )
     ])
-    error_message = "must be one of: DELETE, GET, HEAD, MERGE, POST, OPTIONS, PUT, PATCH"
+    error_message = "must be one of: \"DELETE\", \"GET\", \"HEAD\", \"MERGE\", \"POST\", \"OPTIONS\", \"PUT\", \"PATCH\""
   }
   validation {
     condition = alltrue([
@@ -185,6 +193,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
